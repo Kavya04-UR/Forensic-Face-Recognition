@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add Person - ThirdEye</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    color:white;
+
+    background:
+    linear-gradient(rgba(5,10,30,0.85), rgba(5,10,30,0.95)),
+    url('https://img.freepik.com/premium-photo/future-facial-recognition-technology-scan-detect-face-identification-ai-generated-image_377307-1454.jpg?w=1380');
+
+    background-size:cover;
+    background-position:center;
+}
+
+/* NAVBAR */
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 50px;
+    background:rgba(0,0,0,0.4);
+}
+
+.logo{
+    font-size:20px;
+}
+
+.nav-right button{
+    padding:6px 14px;
+    font-size:13px;
+    border:none;
+    border-radius:15px;
+    background:#2d6cdf;
+    color:white;
+    cursor:pointer;
+}
+
+/* CONTAINER */
+.container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:85vh;
+}
+
+/* CARD */
+.card{
+    width:550px;
+    padding:30px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(12px);
+}
+
+/* TITLE */
+.card h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+/* GRID */
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.full{
+    grid-column:span 2;
+}
+
+/* INPUT */
+input, select{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:6px;
+}
+
+/* IMAGE */
+img{
+    width:120px;
+    height:120px;
+    margin-top:10px;
+    border-radius:10px;
+    object-fit:cover;
+}
+
+/* BUTTON */
+.submit-btn{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:25px;
+    background:#2d6cdf;
+    color:white;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div class="logo">ThirdEye</div>
+
+    <div class="nav-right">
+        <button onclick="goBack()">Dashboard</button>
+    </div>
+</div>
+
+<div class="container">
+
+<div class="card">
+    <h2>Add Person 👤</h2>
+
+    <form onsubmit="savePerson(event)">
+
+        <div class="form-grid">
+
+            <input type="text" id="name" placeholder="Full Name" required>
+
+            <select id="age" required>
+                <option value="">Select Age</option>
+            </select>
+
+            <input type="text" id="crime" placeholder="Crime Type" required>
+
+            <select id="year" required>
+                <option value="">Select Year</option>
+            </select>
+
+            <input class="full" type="text" id="desc" placeholder="Crime Description" required>
+
+            <input class="full" type="file" accept="image/*" onchange="previewImage(event)">
+
+            <img id="preview" class="full" style="display:none;">
+
+        </div>
+
+        <button class="submit-btn">Save Record</button>
+
+    </form>
+</div>
+
+</div>
+
+<script>
+function goBack(){
+    window.location.href = "admin-dashboard.html";
+}
+
+/* AUTO FILL AGE */
+let ageSelect = document.getElementById("age");
+for(let i=18; i<=80; i++){
+    let option = document.createElement("option");
+    option.value = i;
+    option.text = i;
+    ageSelect.appendChild(option);
+}
+
+/* AUTO FILL YEAR */
+let yearSelect = document.getElementById("year");
+for(let y=2000; y<=2026; y++){
+    let option = document.createElement("option");
+    option.value = y;
+    option.text = y;
+    yearSelect.appendChild(option);
+}
+
+/* IMAGE PREVIEW */
+let imageData = "";
+
+function previewImage(event){
+    let reader = new FileReader();
+
+    reader.onload = function(){
+        imageData = reader.result;
+        let img = document.getElementById("preview");
+        img.src = imageData;
+        img.style.display = "block";
+    }
+
+    reader.readAsDataURL(event.target.files[0]);
+}
+
+/* SAVE DATA */
+function savePerson(e){
+    e.preventDefault();
+
+    let person = {
+        name: document.getElementById("name").value,
+        age: document.getElementById("age").value,
+        crime: document.getElementById("crime").value,
+        desc: document.getElementById("desc").value,
+        year: document.getElementById("year").value,
+        image: imageData
+    };
+
+    let data = JSON.parse(localStorage.getItem("persons")) || [];
+    data.push(person);
+
+    localStorage.setItem("persons", JSON.stringify(data));
+
+    alert("✅ Record Saved Successfully!");
+
+    // ✅ CLEAR FORM
+    e.target.reset();
+
+    // ✅ RESET IMAGE
+    document.getElementById("preview").style.display = "none";
+    imageData = "";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login - ThirdEye</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    background:
+    linear-gradient(rgba(5,10,30,0.7), rgba(5,10,30,0.9)),
+    url('https://img.freepik.com/premium-photo/future-facial-recognition-technology-scan-detect-face-identification-ai-generated-image_377307-1454.jpg?w=1380');
+    background-size:cover;
+    color:white;
+}
+
+/* NAVBAR */
+.navbar{
+    position:fixed;
+    top:0;
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    padding:20px 60px;
+    background:rgba(0,0,0,0.4);
+    backdrop-filter:blur(8px);
+}
+
+.logo{
+    font-size:22px;
+    font-weight:600;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    margin-left:20px;
+    padding:8px 15px;
+    border-radius:20px;
+}
+
+.nav-links a:hover{
+    background:#2d6cdf;
+}
+
+/* CENTER FORM */
+.container{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.form-box{
+    background:rgba(255,255,255,0.08);
+    padding:40px;
+    border-radius:15px;
+    backdrop-filter:blur(15px);
+    width:330px;
+    text-align:center;
+}
+
+.form-box h2{
+    margin-bottom:10px;
+}
+
+#welcomeText{
+    font-size:14px;
+    color:#00c6ff;
+    margin-bottom:15px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    background:rgba(255,255,255,0.1);
+    color:white;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(45deg,#2d6cdf,#00c6ff);
+    color:white;
+    cursor:pointer;
+}
+
+.link{
+    margin-top:12px;
+    font-size:14px;
+}
+
+.link a{
+    color:#00c6ff;
+    text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">ThirdEye</div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="register.html">Register</a>
+    </div>
+</div>
+
+<!-- FORM -->
+<div class="container">
+    <div class="form-box">
+        <h2>Login</h2>
+
+        <div id="welcomeText"></div>
+
+        <form onsubmit="return loginUser()">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <div class="link">
+            New user? <a href="register.html">Register</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function loginUser(){
+
+    let username = document.getElementById("username").value.trim();
+    let password = document.getElementById("password").value.trim();
+
+    /* CLEAR OLD SESSION */
+    localStorage.clear();
+
+    /* ADMIN LOGIN */
+    if(username === "admin" && password === "admin123"){
+        localStorage.setItem("userRole", "Admin");
+        localStorage.setItem("adminLoggedIn", "true"); // ✅ FIX
+        window.location.href = "admin-dashboard.html";
+    }
+
+    /* ARTIST LOGIN */
+   else if(username === "artist" && password === "artist123"){
+    localStorage.setItem("userRole", "Artist");
+    localStorage.setItem("artistLoggedIn", "true");
+   window.location.href = "sketch.html";
+   
+}
+
+    else{
+        alert("Invalid login ❌");
+    }
+
+    return false;
+}
+
+/* SHOW WELCOME */
+window.onload = function(){
+    let role = localStorage.getItem("userRole");
+    if(role){
+        document.getElementById("welcomeText").innerText =
+            "Welcome back " + role + " 👋";
+    }
+}
+</script>
+
+</body>
+</html>

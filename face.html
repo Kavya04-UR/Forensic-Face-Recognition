@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Face Sketch Recognition</title>
+
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI';
+  background:linear-gradient(135deg,#6a0572,#ff006e);
+  color:white;
+}
+
+/* NAV */
+.nav{
+  display:flex;
+  justify-content:space-between;
+  padding:15px 30px;
+  background:#020617;
+}
+
+.nav button{
+  background:#1e293b;
+  color:white;
+  border:none;
+  padding:6px 12px;
+  border-radius:10px;
+}
+
+/* TITLE */
+h1{
+  text-align:center;
+  margin-top:20px;
+}
+
+/* MAIN */
+.container{
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  margin-top:40px;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(10px);
+  padding:25px;
+  border-radius:15px;
+  width:300px;
+  text-align:center;
+}
+
+/* BUTTON */
+.btn{
+  margin-top:15px;
+  padding:10px;
+  width:100%;
+  border:none;
+  border-radius:10px;
+  background:#0f172a;
+  color:white;
+  cursor:pointer;
+}
+
+/* VIDEO */
+video{
+  margin-top:20px;
+  border:3px solid white;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+  <div><b>ThirdEye</b></div>
+  <div>
+<button onclick="window.location.href='/project/sketch.html'">
+Sketch Constructor
+</button>
+    <button>Face Recognition</button>
+    <button>Photo to Sketch</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<h1>Face Sketch Recognition</h1>
+
+<div class="container">
+
+  <!-- LEFT BOX -->
+  <div class="card">
+    <h3>Upload Sketch to Begin</h3>
+
+    <input type="file" id="fileInput">
+
+    <button class="btn" onclick="startRecognition()">
+      Find Potential Matches
+    </button>
+  </div>
+
+  <!-- RIGHT BOX -->
+  <div class="card">
+    <h3>Analysis Status</h3>
+    <p id="result">Upload a sketch to view matches</p>
+  </div>
+
+</div>
+
+<div style="text-align:center;">
+  <video id="video" width="400" height="300" autoplay muted></video>
+</div>
+<script>
+
+
+
+ 
+
+let modelsLoaded = false;
+let savedDescriptors = [];
+let isReady = false;
+
+/* 🚀 LOAD EVERYTHING ON PAGE START */
+window.onload = async () => {
+
+  const resultBox = document.getElementById("result");
+  resultBox.innerText = "⚡ Initializing system...";
+
+  try{
+    await loadModels();
+    resultBox.innerText = "✅ Ready for recognition";
+    isReady = true;
+  }catch(e){
+    resultBox.innerText = "❌ Model loading failed (check models folder)";
+    console.error(e);
+  }
+};
+
+/* LOAD MODELS (ONLY ONCE) */
+async function loadModels(){
+
+  if(modelsLoaded) return;
+
+  const MODEL_URL = "./models"; // ⚠️ IMPORTANT: correct path
+
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+  ]);
+
+  modelsLoaded = true;
+
+  await prepareSavedFaces(); // preload database
+}
+
+/* 🔥 LOAD ADMIN DATABASE */
+async function prepareSavedFaces(){
+
+  const persons = JSON.parse(localStorage.getItem("persons") || "[]");
+
+  savedDescriptors = [];
+
+  for(let p of persons){
+
+    if(!p.image) continue;
+
+    try{
+
+      const img = await faceapi.fetchImage(p.image);
+
+      const detection = await faceapi
+        .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({
+          inputSize: 128,   // ⚡ FAST
+          scoreThreshold: 0.5
+        }))
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+      if(detection){
+        savedDescriptors.push({
+          descriptor: detection.descriptor,
+          data: p
+        });
+      }
+
+    }catch(e){
+      console.log("Skipped invalid image");
+    }
+  }
+
+  console.log("✅ Loaded faces:", savedDescriptors.length);
+}
+
+/* 🚀 MAIN FUNCTION */
+async function startRecognition(){
+
+  const resultBox = document.getElementById("result");
+
+  if(!isReady){
+    alert("System still loading...");
+    return;
+  }
+
+  const file = document.getElementById("fileInput").files[0];
+
+  if(!file){
+    alert("Upload image first");
+    return;
+  }
+
+  resultBox.innerText = "⚡ Processing...";
+
+  try{
+
+    /* ⚡ RESIZE IMAGE (VERY IMPORTANT) */
+    const img = await faceapi.bufferToImage(file);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 200;
+    canvas.height = 200;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, 200, 200);
+
+    /* DETECT FACE */
+    const uploaded = await faceapi
+      .detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({
+        inputSize: 128
+      }))
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+
+    if(!uploaded){
+      resultBox.innerText = "❌ No face detected";
+      return;
+    }
+
+    /* ⚡ FAST MATCH */
+    let bestMatch = null;
+    let minDistance = 0.55; // accuracy control
+
+    for(let s of savedDescriptors){
+
+      const dist = faceapi.euclideanDistance(uploaded.descriptor, s.descriptor);
+
+      if(dist < minDistance){
+        minDistance = dist;
+        bestMatch = s;
+      }
+    }
+
+    /* RESULT */
+    if(bestMatch){
+      resultBox.innerHTML = `
+        ✅ Match Found (Accuracy: ${(1 - minDistance).toFixed(2)})<br><br>
+        <b>Name:</b> ${bestMatch.data.name}<br>
+        <b>Age:</b> ${bestMatch.data.age}<br>
+        <b>Crime:</b> ${bestMatch.data.crime}<br>
+        <b>Description:</b> ${bestMatch.data.desc}<br>
+        <b>Year:</b> ${bestMatch.data.year}
+      `;
+    } else {
+      resultBox.innerText = "❌ No Match Found";
+    }
+
+  }catch(err){
+    console.error(err);
+    resultBox.innerText = "❌ Error during recognition";
+  }
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+</script>
+
+  
+  
+   
+  
+</body>
+</html>

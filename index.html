@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThirdEye Forensic System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#07111f;
+    color:white;
+}
+
+/* NAVBAR */
+.navbar{
+    position:fixed;
+    top:0;
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 70px;
+    background:rgba(7,17,31,0.8);
+    backdrop-filter:blur(10px);
+    z-index:1000;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:600;
+}
+
+.nav-links{
+    display:flex;
+    gap:20px;
+}
+
+.nav-links a{
+    color:white;
+    text-decoration:none;
+    padding:8px 16px;
+    border-radius:20px;
+    font-size:14px;
+    transition:0.3s;
+}
+
+.nav-links a:hover{
+    background:rgba(255,255,255,0.1);
+}
+
+.register-btn{
+    background:#2d6cdf;
+}
+
+/* HERO SECTION */
+.hero{
+    height:75vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+
+    background:
+    linear-gradient(rgba(7,17,31,0.7), rgba(7,17,31,0.9)),
+    url('https://img.freepik.com/premium-photo/future-facial-recognition-technology-scan-detect-face-identification-ai-generated-image_377307-1454.jpg?w=1380');
+
+    background-size:cover;
+    background-position:center;
+}
+
+.hero-box{
+    max-width:700px;
+    margin-top:40px;
+}
+
+.hero h1{
+    font-size:44px;
+    margin-bottom:15px;
+}
+
+.hero p{
+    color:#cbd5e1;
+    margin-bottom:25px;
+    line-height:1.6;
+}
+
+.btn{
+    padding:12px 28px;
+    border:none;
+    border-radius:25px;
+    background:#2d6cdf;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+}
+
+/* WHY SECTION */
+.section{
+    margin-top:-40px;
+    padding:40px 20px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;   /* 🔥 THIS FIXES LEFT ALIGN ISSUE */
+    text-align:center;
+}
+.section h2{
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+.underline{
+    width:50px;
+    height:3px;
+    background:#2d6cdf;
+    margin:10px auto 30px;
+}
+
+/* CARDS */
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:#0f172a;
+    padding:25px;
+    width:260px;
+    border-radius:12px;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.icon{
+    font-size:28px;
+    margin-bottom:10px;
+}
+
+.card h3{
+    color:#2d6cdf;
+    margin-bottom:8px;
+}
+
+.card p{
+    color:#cbd5e1;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">ThirdEye</div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="login.html">Login</a>
+        <a href="register.html" class="register-btn">Register</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-box">
+        <h1>ThirdEye Forensic System</h1>
+        <p>
+            A modern AI-powered platform that converts eyewitness descriptions into accurate suspect identification,
+            helping law enforcement solve cases faster and more efficiently.
+        </p>
+
+        <a href="login.html">
+            <button class="btn">Get Started</button>
+        </a>
+    </div>
+</div>
+
+<!-- WHY SECTION -->
+<div class="section">
+    <h2>Why ThirdEye Matters</h2>
+    <div class="underline"></div>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="icon">🎯</div>
+            <h3>Accurate Identification</h3>
+            <p>Generate precise suspect faces based on eyewitness memory using AI technology.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">⚡</div>
+            <h3>Faster Investigation</h3>
+            <p>Reduce investigation time by automating the suspect identification process.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🛡️</div>
+            <h3>Enhanced Security</h3>
+            <p>Improve public safety by supporting law enforcement with advanced tools.</p>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

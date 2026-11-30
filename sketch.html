@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sketch Constructor</title>
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:linear-gradient(135deg,#0f172a,#020617);
+  color:white;
+}
+
+/* NAV */
+.nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 30px;
+  background:rgba(17,24,39,0.9);
+  backdrop-filter:blur(10px);
+}
+
+.nav-right{
+  display:flex;
+  gap:15px;
+  align-items:center;
+}
+
+.nav-right span{
+  font-size:14px;
+  color:#9ca3af;
+}
+
+.nav-right button{
+  background:linear-gradient(45deg,#2d6cdf,#00c6ff);
+  border:none;
+  padding:6px 12px;
+  border-radius:15px;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.nav-right button:hover{
+  transform:scale(1.05);
+}
+
+/* LAYOUT */
+.container{
+  display:flex;
+  height:90vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:#1f2937;
+  padding:10px;
+  overflow:auto;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+
+.part{
+  width:100%;
+  background:white;
+  border-radius:6px;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.part:hover{
+  transform:scale(1.05);
+}
+
+/* CANVAS AREA */
+.canvas-wrap{
+  flex:1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+}
+
+/* TITLE */
+.canvas-title{
+  font-size:28px;
+  font-weight:bold;
+}
+
+.canvas-desc{
+  font-size:13px;
+  color:#9ca3af;
+  margin-bottom:15px;
+}
+
+/* CANVAS CARD */
+.canvas{
+  width:520px;
+  height:620px;
+  background:white;
+  border-radius:16px;
+  position:relative;
+  box-shadow:0 20px 40px rgba(0,0,0,0.5);
+}
+
+/* ITEM */
+.item{
+  position:absolute;
+  cursor:move;
+}
+
+.item img{
+  width:100%;
+}
+
+/* SELECTION */
+.selected{
+  outline:1px dashed #00c6ff;
+}
+
+/* RESIZE HANDLES */
+.handle{
+  width:10px;
+  height:10px;
+  background:#00c6ff;
+  position:absolute;
+  display:none;
+}
+
+.item.selected .handle{
+  display:block;
+}
+
+.tl{ top:-5px; left:-5px; cursor:nwse-resize; }
+.tr{ top:-5px; right:-5px; cursor:nesw-resize; }
+.bl{ bottom:-5px; left:-5px; cursor:nesw-resize; }
+.br{ bottom:-5px; right:-5px; cursor:nwse-resize; }
+
+/* ACTION BUTTONS */
+.actions{
+  margin-top:15px;
+  display:flex;
+  gap:12px;
+}
+
+.actions button{
+  padding:10px 18px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:14px;
+  transition:0.3s;
+}
+
+.delete{ background:#dc2626; color:white; }
+.download{ background:#16a34a; color:white; }
+.save{ background:#2563eb; color:white; }
+
+.actions button:hover{
+  transform:scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+  <div><b>ThirdEye</b></div>
+
+  <div class="nav-right">
+    <span id="welcome">Welcome, Artist</span>
+    <button>Sketch Constructor</button>
+    <button onclick="window.location.href='face.html'">Face Recognition</button>
+    <button>Photo to Sketch</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="sidebar" id="sidebar"></div>
+
+<div class="canvas-wrap">
+
+  <div class="canvas-title">Sketch Constructor</div>
+  <div class="canvas-desc">Create a facial sketch using structured feature placement</div>
+
+  <div class="canvas" id="canvas"></div>
+
+  <div class="actions">
+    <button class="delete" onclick="deleteSelected()">Delete Selected</button>
+    <button class="download" onclick="downloadSketch()">Download Sketch</button>
+    <button onclick="saveSketch()">Save Sketch</button>
+  </div>
+
+</div>
+
+</div>
+
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+
+let selected=null;
+let placed={};
+
+document.getElementById("welcome").innerText =
+"Welcome, " + (localStorage.getItem("userRole") || "Artist");
+
+/* POSITIONS */
+const zones={
+  head:{top:80,left:110,width:300},
+  hair:{top:20,left:110,width:300},
+  eyebrows:{top:150,left:180,width:140},
+  eyes:{top:190,left:180,width:140},
+  nose:{top:270,left:220,width:90},
+  lips:{top:340,left:210,width:110},
+  mustach:{top:320,left:210,width:110},
+  earL:{top:240,left:90,width:90},
+  earR:{top:240,left:340,width:90}
+};
+
+/* SIDEBAR LOAD */
+const categories=[
+ {name:"Head",folder:"head",count:5},
+ {name:"Hair",folder:"hair",count:5},
+ {name:"Eyebrows",folder:"eyebrows",count:5},
+ {name:"Eyes",folder:"eyes",count:5},
+ {name:"Nose",folder:"nose",count:5},
+ {name:"Lips",folder:"lips",count:5},
+ {name:"Mustache",folder:"mustach",count:5},
+ {name:"Ears",folder:"ears",count:5}
+];
+
+const sidebar=document.getElementById("sidebar");
+
+categories.forEach(cat=>{
+  let title=document.createElement("h3");
+  title.innerText=cat.name;
+  sidebar.appendChild(title);
+
+  let grid=document.createElement("div");
+  grid.className="grid";
+
+  for(let i=1;i<=cat.count;i++){
+    let img=document.createElement("img");
+    img.src=`assets/${cat.folder}/${String(i).padStart(2,'0')}.png`;
+    img.className="part";
+    img.onclick=()=>addPart(img.src,cat.folder);
+    grid.appendChild(img);
+  }
+
+  sidebar.appendChild(grid);
+});
+
+/* ADD PART */
+function addPart(src,type){
+  if(placed[type]){
+    placed[type].forEach(el=>el.remove());
+  }
+
+  let created=[];
+  if(type==="ears"){
+    created.push(create(src,"earL"));
+    created.push(create(src,"earR"));
+  }else{
+    created.push(create(src,type));
+  }
+
+  placed[type]=created;
+}
+
+/* CREATE */
+function create(src,key){
+  let z=zones[key];
+
+  let div=document.createElement("div");
+  div.className="item";
+
+  let img=document.createElement("img");
+  img.src=src;
+
+  div.appendChild(img);
+
+  div.style.top=z.top+"px";
+  div.style.left=z.left+"px";
+  div.style.width=z.width+"px";
+
+  ["tl","tr","bl","br"].forEach(pos=>{
+    let h=document.createElement("div");
+    h.className="handle "+pos;
+    div.appendChild(h);
+  });
+
+  div.onclick=(e)=>{
+    e.stopPropagation();
+    document.querySelectorAll(".item").forEach(i=>i.classList.remove("selected"));
+    div.classList.add("selected");
+    selected=div;
+  };
+
+  enableDrag(div);
+  enableResize(div);
+
+  document.getElementById("canvas").appendChild(div);
+  return div;
+}
+
+/* DRAG */
+function enableDrag(el){
+  let isDown=false, offsetX, offsetY;
+
+  el.onmousedown=(e)=>{
+    if(e.target.classList.contains("handle")) return;
+    isDown=true;
+    selected=el;
+    offsetX=e.offsetX;
+    offsetY=e.offsetY;
+  };
+
+  document.onmouseup=()=>isDown=false;
+
+  document.onmousemove=(e)=>{
+    if(!isDown || selected!==el) return;
+
+    let canvas=document.getElementById("canvas").getBoundingClientRect();
+    el.style.left=(e.clientX-canvas.left-offsetX)+"px";
+    el.style.top=(e.clientY-canvas.top-offsetY)+"px";
+  };
+}
+
+/* RESIZE */
+function enableResize(el){
+  let isResizing=false, dir=null;
+
+  el.querySelectorAll(".handle").forEach(handle=>{
+    handle.onmousedown=(e)=>{
+      e.stopPropagation();
+      isResizing=true;
+      selected=el;
+      dir=handle.classList[1];
+    };
+  });
+
+  document.onmouseup=()=>{ isResizing=false; dir=null; };
+
+  document.onmousemove=(e)=>{
+    if(!isResizing || selected!==el) return;
+
+    let canvas=document.getElementById("canvas").getBoundingClientRect();
+    let mouseX=e.clientX - canvas.left;
+    let mouseY=e.clientY - canvas.top;
+
+    let left=el.offsetLeft;
+    let width=el.offsetWidth;
+
+    if(dir==="br") el.style.width=(mouseX - left)+"px";
+
+    if(dir==="tr"){
+      el.style.width=(mouseX - left)+"px";
+      el.style.top=mouseY+"px";
+    }
+
+    if(dir==="bl"){
+      let newLeft=mouseX;
+      el.style.left=newLeft+"px";
+      el.style.width=(width + (left - newLeft))+"px";
+    }
+
+    if(dir==="tl"){
+      let newLeft=mouseX;
+      let newTop=mouseY;
+      el.style.left=newLeft+"px";
+      el.style.top=newTop+"px";
+      el.style.width=(width + (left - newLeft))+"px";
+    }
+  };
+}
+
+/* DELETE */
+function deleteSelected(){
+  if(selected){
+    selected.remove();
+    selected=null;
+  }
+}
+
+/* DOWNLOAD */
+function downloadSketch(){
+  html2canvas(document.getElementById("canvas")).then(canvas=>{
+    let a=document.createElement("a");
+    a.download="sketch.png";
+    a.href=canvas.toDataURL();
+    a.click();
+  });
+}
+
+/* SAVE (UPDATED ONLY THIS) */
+function saveSketch(){
+
+  html2canvas(document.getElementById("canvas")).then(canvas=>{
+
+    let image = canvas.toDataURL("image/png");
+
+    fetch("save.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: "image=" + encodeURIComponent(image)
+    })
+    .then(res => res.text())
+    .then(data => {
+      console.log(data);
+      if(data === "success"){
+        alert("✅ Image saved in folder!");
+      } else {
+        alert("❌ Error: " + data);
+      }
+    });
+
+  });
+}
+/* LOAD */
+window.onload=()=>{
+  let saved=localStorage.getItem("savedSketch");
+  if(saved){
+    document.getElementById("canvas").innerHTML=saved;
+  }
+};
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html"; 
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - ThirdEye</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<!-- 🔐 LOGIN PROTECTION -->
+<script>
+if(localStorage.getItem("adminLoggedIn") !== "true"){
+    alert("Please login first");
+    window.location.href = "login.html";
+}
+</script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    color:white;
+
+    background:
+    linear-gradient(rgba(5,10,30,0.7), rgba(5,10,30,0.9)),
+    url('https://img.freepik.com/premium-photo/future-facial-recognition-technology-scan-detect-face-identification-ai-generated-image_377307-1454.jpg?w=1380');
+
+    background-size:cover;
+    background-position:center;
+}
+
+/* NAVBAR */
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 60px;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+}
+
+.logo{
+    font-size:22px;
+    font-weight:600;
+}
+
+.nav-right{
+    display:flex;
+    align-items:center;
+    gap:20px;
+}
+
+.logout-btn{
+    padding:8px 18px;
+    border:none;
+    border-radius:20px;
+    background:#2d6cdf;
+    color:white;
+    cursor:pointer;
+}
+
+/* MAIN CENTER */
+.main{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    height:85vh;
+}
+
+/* HEADER */
+.header h1{
+    font-size:38px;
+}
+
+.header p{
+    color:#cbd5e1;
+    margin-top:8px;
+}
+
+/* CARDS */
+.cards{
+    display:flex;
+    gap:30px;
+    margin-top:40px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    padding:30px;
+    width:260px;
+    border-radius:15px;
+    text-align:center;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+.card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 0 25px rgba(0,198,255,0.4);
+}
+
+.icon{
+    font-size:35px;
+    margin-bottom:10px;
+}
+
+.card h2{
+    margin-bottom:10px;
+}
+
+.card p{
+    font-size:14px;
+    color:#e2e8f0;
+}
+
+/* REMOVE LINK STYLE */
+.cards a{
+    text-decoration:none;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">ThirdEye Admin</div>
+
+    <div class="nav-right">
+        <span>Welcome, Admin 👋</span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+    <div class="header">
+        <h1>Admin Dashboard</h1>
+        <p>Manage forensic data and system features efficiently</p>
+    </div>
+
+    <div class="cards">
+
+        <a href="add-person.html">
+            <div class="card">
+                <div class="icon">👤</div>
+                <h2>Add Person</h2>
+                <p>Add new suspect details and images</p>
+            </div>
+        </a>
+
+        <a href="view-records.html">
+            <div class="card">
+                <div class="icon">📂</div>
+                <h2>View Records</h2>
+                <p>View and manage stored data</p>
+            </div>
+        </a>
+
+        <a href="search.html">
+            <div class="card">
+                <div class="icon">🔍</div>
+                <h2>Search Suspect</h2>
+                <p>Find suspects using AI-based search</p>
+            </div>
+        </a>
+
+    </div>
+
+</div>
+
+<!-- LOGOUT -->
+<script>
+function logout(){
+    localStorage.removeItem("adminLoggedIn");
+    window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>
